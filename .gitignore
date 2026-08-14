@@ -1,0 +1,19 @@
+# Compilación
+bin/
+out/
+*.class
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Artefactos locales
+demo_output.txt
