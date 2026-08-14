@@ -67,3 +67,53 @@ git tag -a v1.0.0 -m "Simulacion de Formula 1 - version 1.0.0"
 git checkout develop
 git merge --no-ff release/1.0.0         # back-merge para no perder cambios
 ```
+
+## 6. Grafo real de la historia (v1.0.0)
+
+Salida de `git log --graph --oneline --all` al cierre de la release:
+
+```
+*   1b0555b Merge branch 'release/1.0.0' into develop
+|\  
+| | *   99bb6b8 Merge branch 'release/1.0.0'
+| | |\  
+| | |/  
+| |/|   
+| * | 08e2835 chore(release): preparar version 1.0.0
+|/ /  
+* |   0189e29 Merge branch 'feature/documentacion' into develop
+|\ \  
+| * | 9c9fd03 docs: agregar README con arquitectura, formula, mapeo de HU y guia de Git Flow
+|/ /  
+* |   7c200c4 Merge branch 'feature/ui-consola' into develop
+|\ \  
+| * | e28757a feat(app): ensamblar capas e iniciar la aplicacion desde Main
+| * | c88e187 feat(ui): menu principal y submenus con tablas formateadas por modulo
+| * | 7fcd9b9 feat(ui): lectura segura de consola y fabrica de rendimiento para altas
+|/ /  
+* |   f265de8 Merge branch 'feature/datos-precargados' into develop
+|\ \  
+| * | 1ad3a45 feat(util): precargar parrilla 2024, 7 circuitos con records y vehiculos RB20/W15
+|/ /  
+* |   f74283d Merge branch 'feature/servicios-negocio' into develop
+|\ \  
+| * | 4337625 feat(service): simulador de clasificacion con formula documentada e historial
+| * | 3190b80 feat(service): contexto de simulacion y configurador con guardado automatico
+| * | a7c0ec7 feat(service): servicios de gestion de equipos, pilotos, circuitos y vehiculos
+| * | af2f08f feat(util): centralizar constantes de simulacion y formateo de tiempos m:ss.mmm
+|/ /  
+* |   590045f Merge branch 'feature/repositorios-hashmap' into develop
+|\ \  
+| * | 47a8799 feat(repository): persistencia temporal en memoria con Map/HashMap (put, get, computeIfAbsent)
+|/ /  
+* |   d785dbd Merge branch 'feature/modelo-dominio' into develop
+|\ \  
+| |/  
+|/|   
+| * b77ddcc feat(model): configuracion, resultados de clasificacion y excepciones personalizadas
+| * 4d91508 feat(model): entidades principales con equals/hashCode para uso en HashMap
+| * 1bf5093 feat(model): modelar rendimiento por modo de conduccion y clima
+| * bcd5058 feat(model): agregar enums de dominio (rol, clima, modos y estrategias)
+|/  
+* b3023f8 chore: inicializar repositorio con .gitignore para artefactos de compilacion
+```
