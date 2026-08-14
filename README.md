@@ -67,6 +67,16 @@ Cada repositorio declara con la **interfaz** `Map` e instancia con `HashMap` (pr
 
 **`equals()` y `hashCode()`** están sobrescritos en `Piloto`, `Equipo`, `Circuito` y `Vehiculo`: `hashCode` determina el *bucket* donde HashMap coloca el objeto y `equals` resuelve colisiones; sin ellos, dos instancias lógicamente iguales se tratarían como claves distintas.
 
+### Todas las estructuras de datos y su justificación
+
+| Estructura | Dónde | Por qué esa y no otra |
+|---|---|---|
+| `Map` / `HashMap` | Los 7 repositorios | Acceso O(1) por clave única (id, nombre, modelo); requisito central del proyecto |
+| `List` / `ArrayList` | Tabla de tiempos, pilotos por equipo, sesiones del historial | Secuencias con orden de inserción relevante y recorrido secuencial |
+| `Queue` / `ArrayDeque` | `SimuladorClasificacion.prepararColaSalida()` | La salida del pit lane es una **fila FIFO real**: los pilotos esperan turno (`offer`), salen de a uno (`poll`) y la cola se vacía al terminar la sesión. `ArrayDeque` supera a `LinkedList` en memoria y localidad de caché para colas sin bloqueo |
+
+La cola notifica cada salida a un `ObservadorSalidaPista` (interfaz funcional), lo que permite narrar la sesión piloto a piloto tanto en consola como en la interfaz gráfica sin acoplar el simulador a ninguna UI.
+
 ---
 
 ## 4. Fórmula del tiempo de vuelta (HU-22)
