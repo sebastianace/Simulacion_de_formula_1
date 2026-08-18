@@ -8,7 +8,9 @@ import com.f1simulator.service.GestionPilotos;
 import com.f1simulator.service.GestionVehiculos;
 import com.f1simulator.service.HistorialService;
 import com.f1simulator.service.SimuladorClasificacion;
-
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -16,9 +18,6 @@ import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Font;
 
 /**
  * Ventana principal de la interfaz gráfica: organiza los seis módulos del
@@ -58,7 +57,7 @@ public class VentanaPrincipal extends JFrame {
 
         JTabbedPane pestanas = new JTabbedPane();
         pestanas.setBackground(TemaF1.FONDO);
-        pestanas.setForeground(Color.BLACK);
+        pestanas.setForeground(Color.WHITE);
         pestanas.setFont(TemaF1.FUENTE_BOLD);
 
         pestanas.addTab("Equipos y pilotos", new PanelEquiposPilotos(gestionEquipos, gestionPilotos));
@@ -143,5 +142,10 @@ public class VentanaPrincipal extends JFrame {
         UIManager.put("ComboBox.selectionForeground", java.awt.Color.WHITE);
         UIManager.put("TableHeader.background", TemaF1.ROJO);
         UIManager.put("TableHeader.foreground", java.awt.Color.WHITE);
+                try {
+            SwingUtilities.invokeAndWait(() -> fabrica.get().setVisible(true));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
