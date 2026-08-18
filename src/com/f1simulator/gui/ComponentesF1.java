@@ -1,14 +1,13 @@
 package com.f1simulator.gui;
 
+import java.awt.Color;
+import java.awt.Component;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Font;
 
 /**
  * Fábrica de componentes visuales reutilizables (tablas con el tema F1)
@@ -53,6 +52,21 @@ public final class ComponentesF1 {
 
         JTableHeader cabecera = tabla.getTableHeader();
         cabecera.setBackground(TemaF1.ROJO);
+        cabecera.setOpaque(true);
+        ((javax.swing.table.DefaultTableCellRenderer) cabecera.getDefaultRenderer())
+                .setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        cabecera.setDefaultRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public java.awt.Component getTableCellRendererComponent(javax.swing.JTable t, Object valor,
+                    boolean sel, boolean foco, int fila, int col) {
+                java.awt.Component c = super.getTableCellRendererComponent(t, valor, sel, foco, fila, col);
+                c.setBackground(TemaF1.ROJO);
+                c.setForeground(java.awt.Color.WHITE);
+                c.setFont(TemaF1.FUENTE_BOLD);
+                setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                return c;
+            }
+        });
         cabecera.setForeground(Color.WHITE);
         cabecera.setFont(TemaF1.FUENTE_BOLD);
         cabecera.setReorderingAllowed(false);

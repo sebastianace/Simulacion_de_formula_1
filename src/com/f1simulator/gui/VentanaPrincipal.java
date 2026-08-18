@@ -129,11 +129,19 @@ public class VentanaPrincipal extends JFrame {
      * @param fabrica proveedor de la ventana ya ensamblada con servicios
      */
     public static void lanzar(java.util.function.Supplier<VentanaPrincipal> fabrica) {
+        // Se evita el look and feel nativo de Windows porque sobrescribe los
+        // colores del tema oscuro (cabeceras y combos se pintaban en blanco).
+        // Con el look and feel multiplataforma respetamos la paleta F1.
         try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
         } catch (Exception ignorada) {
             // Si falla, se usa el look and feel por defecto de Swing.
         }
-        SwingUtilities.invokeLater(() -> fabrica.get().setVisible(true));
+        UIManager.put("ComboBox.background", TemaF1.PANEL_CLARO);
+        UIManager.put("ComboBox.foreground", TemaF1.TEXTO);
+        UIManager.put("ComboBox.selectionBackground", TemaF1.ROJO_OSCURO);
+        UIManager.put("ComboBox.selectionForeground", java.awt.Color.WHITE);
+        UIManager.put("TableHeader.background", TemaF1.ROJO);
+        UIManager.put("TableHeader.foreground", java.awt.Color.WHITE);
     }
 }
