@@ -20,26 +20,43 @@ com.f1simulator
 │                   ConfiguradorVehiculo, SimuladorClasificacion, HistorialService,
 │                   ContextoSimulacion (estado de la sesión)
 ├── ui/             MenuPrincipal + submenús por módulo, LectorConsola (lectura segura)
+├── gui/            VentanaPrincipal (pestañas) + un panel por módulo,
+│                   TemaF1 (paleta) y ComponentesF1 (tablas estilizadas)
 ├── util/           Constantes (sin números mágicos), FormateadorTiempo, DataSeeder
 ├── exception/      ElementoNoEncontradoException, AsignacionInvalidaException
-└── Main.java       Ensamblaje de capas + arranque
+└── Main.java       Ensamblaje de capas + arranque (GUI o consola)
 ```
 
 Arquitectura en capas estricta: la **UI** solo habla con **servicios**, los servicios solo con **repositorios**, y los repositorios son los únicos dueños de los `HashMap`.
+
+> **Dos interfaces, una sola lógica.** `ui/` (consola) y `gui/` (Swing) son intercambiables: ambas consumen exactamente los mismos servicios y no existe una sola línea de lógica de negocio duplicada entre ellas. Cambiar la presentación completa sin tocar el dominio es precisamente lo que la arquitectura en capas hace posible.
 
 ---
 
 ## 2. Compilar y ejecutar
 
 ```bash
-# Desde la raíz del proyecto
+# Desde la raíz del proyecto (Linux / macOS / WSL)
 javac -encoding UTF-8 -d bin $(find src -name "*.java")
+```
 
-# En Windows (PowerShell):
-# dir -Recurse src -Filter *.java | % FullName > sources.txt
-# javac -encoding UTF-8 -d bin @sources.txt
+```powershell
+# En Windows (PowerShell). Funciona aunque la ruta tenga espacios:
+$archivos = Get-ChildItem -Recurse -Path src -Filter *.java | ForEach-Object { '"' + $_.FullName + '"' }
+javac -encoding UTF-8 -d bin $archivos
+```
 
-java -cp bin com.f1simulator.Main
+Y para ejecutar:
+
+```bash
+java -cp bin com.f1simulator.Main             # interfaz gráfica (por defecto)
+java -cp bin com.f1simulator.Main --consola   # interfaz de consola original
+```
+
+Si en Windows la consola muestra `?` en lugar de tildes o bordes de tabla:
+
+```powershell
+java "-Dstdout.encoding=UTF-8" "-Dstderr.encoding=UTF-8" -cp bin com.f1simulator.Main --consola
 ```
 
 Al iniciar se precargan automáticamente (clase `DataSeeder`):
@@ -105,6 +122,8 @@ Los tiempos resultantes son realistas: pole en Mónaco en seco ≈ 1:07–1:10; 
 
 ## 5. Mapeo historia de usuario → implementación
 
+La columna de la derecha indica la clase y el método que implementa cada historia, y entre guiones la ruta para demostrarla en la **interfaz de consola**. En la **interfaz gráfica** cada historia vive en la pestaña correspondiente según la tabla de la sección 6.
+
 | HU | Historia | Clase / método |
 |---|---|---|
 | 1 | CRUD equipos y pilotos | `GestionEquipos.registrar/editar/eliminar`, `GestionPilotos.registrar/editar/eliminar` — Menú 1 |
@@ -137,7 +156,32 @@ Los tiempos resultantes son realistas: pole en Mónaco en seco ≈ 1:07–1:10; 
 
 ---
 
-## 6. Calidad y buenas prácticas
+## 6. Interfaz gráfica (Swing)
+
+La aplicación arranca por defecto con una interfaz gráfica construida en **Java Swing**, incluida en el JDK: no añade ninguna dependencia externa ni cambia la forma de compilar. Los seis módulos del sistema están organizados en pestañas, con una barra de estado permanente que muestra el circuito y el vehículo seleccionados.
+
+| Pestaña | Qué ofrece | HU |
+|---|---|---|
+| Equipos y pilotos | Tabla de la parrilla con rol y estadísticas; búsqueda por nombre o equipo | 1–4 |
+| Vehículos | Especificaciones, comparación lado a lado (Ctrl+clic) y selección para simular | 5–9 |
+| Circuitos | Estadísticas y récord al seleccionar, ganadores históricos e impacto del trazado | 10–15 |
+| Configuración | Modo, aerodinámica, presión y combustible en listas desplegables; guardado automático y "usar última" | 16–20 |
+| Clasificación | Clima sorteado, **cola de salida a pista en vivo** y tabla final con la pole resaltada | 21–24 |
+| Historial | Sesiones guardadas, configuraciones previas y comparación entre sesiones | 25–27 |
+
+**La cola FIFO se ve funcionar.** Durante la sesión, la pestaña de Clasificación va narrando quién sale del pit lane y cuántos pilotos siguen esperando, porque el simulador notifica cada `poll()` a través de `ObservadorSalidaPista`. La simulación corre dentro de un `SwingWorker`, de modo que la ventana nunca se congela mientras se procesa la cola.
+
+![Parrilla de pilotos](docs/capturas/01-pilotos.png)
+
+![Cola de salida a pista en vivo](docs/capturas/04-cola-salida-pista.png)
+
+![Clasificación final con la pole resaltada](docs/capturas/05-clasificacion-final.png)
+
+La interfaz de consola original sigue disponible con `--consola`, y ambas comparten los mismos servicios.
+
+---
+
+## 7. Calidad y buenas prácticas
 
 - **Encapsulamiento estricto**, constructores sobrecargados (`Piloto`, `Circuito`), `toString()` en todas las entidades.
 - **Excepciones personalizadas** (`ElementoNoEncontradoException`, `AsignacionInvalidaException`) capturadas en la UI: ninguna entrada inválida tumba el programa (`LectorConsola` valida números y rangos con reintento).
@@ -148,7 +192,7 @@ Los tiempos resultantes son realistas: pole en Mónaco en seco ≈ 1:07–1:10; 
 
 ---
 
-## 7. Ejemplo de salida — clasificación en Mónaco (clima aleatorio: Seco)
+## 8. Ejemplo de salida — clasificación en Mónaco (clima aleatorio: Seco)
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
