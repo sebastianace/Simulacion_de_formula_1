@@ -55,7 +55,14 @@ public class MenuSimulacion {
         }
         lector.leerTexto("Presione ENTER para lanzar la sesión...");
 
-        ResultadoClasificacion resultado = simulador.simular(clima);
+        // La cola de salida a pista (Queue/ArrayDeque) se procesa piloto a
+        // piloto; el observador narra cada salida como en una sesión real.
+        System.out.println("\n── SALIDA A PISTA (cola FIFO del pit lane) ──");
+        ResultadoClasificacion resultado = simulador.simular(clima,
+                (piloto, tiempo, pendientes) -> System.out.printf(
+                        "  → %-22s (%-13s) marca %s   [%2d en pit lane]%n",
+                        piloto.getNombre(), piloto.getEquipo(),
+                        FormateadorTiempo.formatear(tiempo), pendientes));
         imprimirTabla(resultado);
         System.out.println("  ✔ Resultado guardado en el historial del circuito.");
     }

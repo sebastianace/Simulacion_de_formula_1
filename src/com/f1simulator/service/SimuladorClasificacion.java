@@ -18,11 +18,13 @@ import com.f1simulator.repository.VehiculoRepository;
 import com.f1simulator.util.Constantes;
 
 import java.time.LocalDateTime;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Random;
 
 /**
@@ -94,18 +96,59 @@ public class SimuladorClasificacion {
      * @throws IllegalStateException si no hay circuito seleccionado
      */
     public ResultadoClasificacion simular(Clima clima) {
+        return simular(clima, null);
+    }
+
+    /**
+     * Construye la cola FIFO de salida a pista: como en una sesión real,
+     * los pilotos abandonan el pit lane <b>uno por uno y en orden</b>
+     * (orden de parrilla por id). Se eligió {@link ArrayDeque} como
+     * implementación de {@link Queue} por ser la más eficiente para colas
+     * sin bloqueo (mejor que LinkedList en memoria y localidad de caché).
+     * Solo se encolan pilotos con vehículo asignado: sin coche no hay
+     * salida a pista.
+     * @return cola de pilotos en orden de salida
+     */
+    public Queue<Piloto> prepararColaSalida() {
+        Queue<Piloto> colaSalida = new ArrayDeque<>();
+        pilotoRepository.listar().stream()
+                .sorted(Comparator.comparingInt(Piloto::getId))
+                .filter(piloto -> asignacionRepository.tieneVehiculo(piloto.getId()))
+                .forEach(colaSalida::offer);                       // encolar al final (FIFO)
+        return colaSalida;
+    }
+
+    /**
+     * Variante observable de {@link #simular(Clima)}: procesa la cola de
+     * salida a pista atendiendo a cada piloto con {@code poll()} y
+     * notifica al observador después de cada tiempo marcado (útil para
+     * mostrar la sesión de forma progresiva en consola o en la GUI).
+     * @param clima      clima de la sesión
+     * @param observador receptor de cada salida a pista (puede ser null)
+     * @return resultado ordenado de la clasificación
+     * @throws IllegalStateException si no hay circuito seleccionado
+     */
+    public ResultadoClasificacion simular(Clima clima, ObservadorSalidaPista observador) {
         Circuito circuito = contexto.getCircuitoSeleccionado();
         if (circuito == null) {
             throw new IllegalStateException("Debe seleccionar un circuito antes de simular (menú Circuitos).");
         }
 
+        // Cola FIFO de salida a pista: los pilotos esperan turno y se
+        // atienden de a uno, exactamente la semántica de una Queue.
+        Queue<Piloto> colaSalida = prepararColaSalida();
+
         // Map temporal id piloto → tiempo. HashMap: cada piloto marca un único tiempo.
         Map<Integer, Double> tiempos = new HashMap<>();
-        for (Piloto piloto : pilotoRepository.listar()) {
-            if (!asignacionRepository.tieneVehiculo(piloto.getId())) continue;   // sin coche no clasifica
+        while (!colaSalida.isEmpty()) {
+            Piloto piloto = colaSalida.poll();                     // sale del pit lane
             Vehiculo vehiculo = vehiculoRepository.buscarPorModelo(asignacionRepository.vehiculoDe(piloto.getId()));
             ConfiguracionVehiculo configuracion = configuracionPara(piloto, vehiculo);
-            tiempos.put(piloto.getId(), calcularTiempoVuelta(piloto, vehiculo, configuracion, circuito, clima));
+            double tiempo = calcularTiempoVuelta(piloto, vehiculo, configuracion, circuito, clima);
+            tiempos.put(piloto.getId(), tiempo);
+            if (observador != null) {
+                observador.alMarcarTiempo(piloto, tiempo, colaSalida.size());
+            }
         }
 
         // Ordenamiento con Comparator sobre entrySet del Map (HU-23)
